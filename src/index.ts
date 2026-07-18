@@ -1,10 +1,27 @@
 import express from "express";
 import { SSEServerTransport } from "@modelcontextprotocol/sdk/server/sse.js";
 import { server } from "./mcpServer.js";
+
 const app = express();
-const PORT = parseInt(process.env.PORT || "8080");
-let t: SSEServerTransport;
-app.get("/sse", async (_, r) => { t = new SSEServerTransport("/message", r); await server.connect(t); });
-app.post("/message", async (req, res) => { if (t) await t.handlePostMessage(req, res); });
-app.get("/health", (_, r) => r.json({ status: "ok" }));
-app.listen(PORT, () => console.log(`slack-notifier-mcp running on port ${PORT}`));
+const PORT = parseInt(process.env.PORT || "8080", 10);
+
+let transport: SSEServerTransport;
+
+app.get("/sse", async (_, res) => {
+  transport = new SSEServerTransport("/message", res);
+  await server.connect(transport);
+});
+
+app.post("/message", async (req, res) => {
+  if (transport) {
+    await transport.handlePostMessage(req, res);
+  }
+});
+
+app.get("/health", (_, res) => {
+  res.json({ status: "ok", server: "slack-notifier-mcp", uptime: process.uptime() });
+});
+
+app.listen(PORT, () => {
+  console.log(\`slack-notifier-mcp MCP server running on port ${PORT}\`);
+});
