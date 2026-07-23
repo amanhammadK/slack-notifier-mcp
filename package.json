@@ -7,7 +7,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "test": "vitest run"
+    "test": "SLACK_BOT_TOKEN=x SLACK_SIGNING_SECRET=x SLACK_APP_TOKEN=x vitest run"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
